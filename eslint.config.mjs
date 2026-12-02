@@ -59,6 +59,26 @@ export default [
     },
   },
   {
+    name: "@josephmark/eslint-config:import-order",
+    rules: {
+      "import/order": [
+        "warn",
+        {
+          groups: ["builtin", "external", "internal", ["parent", "sibling", "index"], "object", "type"],
+          pathGroups: [
+            // Project-level vendor wrappers sit with external packages
+            { pattern: "@/lib/**", group: "external", position: "after" },
+            // Internal aliases: utils first
+            { pattern: "@/utils/**", group: "internal", position: "before" },
+          ],
+          pathGroupsExcludedImportTypes: ["builtin"],
+          alphabetize: { order: "asc", caseInsensitive: true },
+          "newlines-between": "always",
+        },
+      ],
+    },
+  },
+  {
     name: "@josephmark/eslint-config:global",
     languageOptions: {
       ecmaVersion: "latest",
