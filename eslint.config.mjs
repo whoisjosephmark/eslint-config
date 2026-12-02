@@ -51,7 +51,8 @@ export default [
   {
     name: "@josephmark/eslint-config:rules",
     rules: {
-      "import/extensions": ["warn", "never"],
+      // Node's ESM loader needs the extension on .mjs imports, so allow (and expect) it there
+      "import/extensions": ["warn", "never", { mjs: "always" }],
       "import/no-named-as-default": "off",
       curly: ["error", "all"],
       "no-underscore-dangle": "off",

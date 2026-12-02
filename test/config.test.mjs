@@ -1,8 +1,6 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 
-// Node ESM needs the file extension
-// eslint-disable-next-line import/extensions
 import { fix, lint, messagesFor, ruleIds, source } from "./helpers.mjs"
 
 describe("config", () => {
@@ -118,6 +116,11 @@ describe("imports", () => {
     const code = source('import { sibling } from "./sibling.ts"', "", "export default sibling")
     const [message] = await messagesFor("import/extensions", code, "extensions.ts")
     assert.equal(message?.severity, 1)
+  })
+
+  it("allows file extensions on .mjs imports", async () => {
+    const code = source('import { esm } from "./esm.mjs"', "", "export default esm")
+    assert.deepEqual(await messagesFor("import/extensions", code, "mjs-extension.js"), [])
   })
 
   it("requires imports to come first", async () => {

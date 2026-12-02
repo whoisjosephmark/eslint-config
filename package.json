@@ -1,6 +1,9 @@
 {
   "name": "@josephmark/eslint-config",
   "main": "eslint.config.mjs",
+  "files": [
+    "eslint.config.mjs"
+  ],
   "version": "1.2.2",
   "description": "The Josephmark team's basic typescript linter config",
   "scripts": {
