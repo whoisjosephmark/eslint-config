@@ -10,9 +10,15 @@ const require = createRequire(import.meta.url)
 
 // airbnb-base only ships legacy (eslintrc) configs, so we pull its rule sets in directly
 // instead of going through FlatCompat, which was removed from ESLint itself in v10.
-const airbnbRuleSets = ["best-practices", "errors", "node", "style", "variables", "es6", "strict"].map(
-  (name) => require(`eslint-config-airbnb-base/rules/${name}`).rules
-)
+const airbnbRuleSets = [
+  require("eslint-config-airbnb-base/rules/best-practices"),
+  require("eslint-config-airbnb-base/rules/errors"),
+  require("eslint-config-airbnb-base/rules/node"),
+  require("eslint-config-airbnb-base/rules/style"),
+  require("eslint-config-airbnb-base/rules/variables"),
+  require("eslint-config-airbnb-base/rules/es6"),
+  require("eslint-config-airbnb-base/rules/strict"),
+].map(({ rules }) => rules)
 const airbnbImportRules = require("eslint-config-airbnb-base/rules/imports").rules
 
 /** @type {import("eslint").Linter.Config[]} */

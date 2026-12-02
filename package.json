@@ -4,7 +4,7 @@
   "version": "1.2.2",
   "description": "The Josephmark team's basic typescript linter config",
   "scripts": {
-    "test": "eslint test/"
+    "test": "eslint --ignore-pattern \"test/fixtures/**\" . && node --test \"test/*.test.mjs\""
   },
   "repository": {
     "type": "git",
