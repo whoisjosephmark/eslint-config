@@ -13,8 +13,12 @@ Add this to your eslint config `eslint.config.js` or `eslint.config.mjs`
 ```js
 import jm from "@josephmark/eslint-config"
 
-module.exports = [
-  jm,
+export default [
+  ...jm,
   // Add any additional rules here
 ]
 ```
+
+## Compatibility
+
+Requires ESLint 9 or 10 with a flat config (`eslint.config.js` / `eslint.config.mjs`).
