@@ -1,47 +1,48 @@
-import { FlatCompat } from "@eslint/eslintrc"
-import { fixupPluginRules } from "@eslint/compat"
-import js from "@eslint/js"
-import path from "node:path"
-import { fileURLToPath } from "node:url"
+import { createRequire } from "node:module"
 
 import eslintConfigPrettier from "eslint-config-prettier"
+import { createTypeScriptImportResolver } from "eslint-import-resolver-typescript"
+import importX, { createNodeResolver } from "eslint-plugin-import-x"
 import globals from "globals"
 import { configs as tsConfigs } from "typescript-eslint"
 
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = path.dirname(__filename)
+const require = createRequire(import.meta.url)
 
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-  recommendedConfig: js.configs.recommended,
-  allConfig: js.configs.all,
-})
+// airbnb-base only ships legacy (eslintrc) configs, so we pull its rule sets in directly
+// instead of going through FlatCompat, which was removed from ESLint itself in v10.
+const airbnbRuleSets = [
+  require("eslint-config-airbnb-base/rules/best-practices"),
+  require("eslint-config-airbnb-base/rules/errors"),
+  require("eslint-config-airbnb-base/rules/node"),
+  require("eslint-config-airbnb-base/rules/style"),
+  require("eslint-config-airbnb-base/rules/variables"),
+  require("eslint-config-airbnb-base/rules/es6"),
+  require("eslint-config-airbnb-base/rules/strict"),
+].map(({ rules }) => rules)
+const airbnbImportRules = require("eslint-config-airbnb-base/rules/imports").rules
 
-const baseConfig = compat.extends("airbnb-base")
-
-const importConfig = baseConfig.find(({ plugins }) => !!plugins?.import)
-const noImportConfig = baseConfig.filter(({ plugins }) => !plugins?.import)
-
-/** @type {import("eslint").Linter.FlatConfig[]} */
+/** @type {import("eslint").Linter.Config[]} */
 export default [
-  ...noImportConfig,
+  {
+    name: "@josephmark/eslint-config:airbnb-base",
+    rules: Object.assign({}, ...airbnbRuleSets),
+  },
   ...tsConfigs.recommended,
-  // https://github.com/import-js/eslint-plugin-import/issues/2948#issuecomment-2148832701
   {
     name: "@josephmark/eslint-config:import",
-    plugins: { import: fixupPluginRules(compat.plugins("eslint-plugin-import")[0]?.plugins?.import) },
+    // eslint-plugin-import doesn't support ESLint 10, so we use the maintained eslint-plugin-import-x fork.
+    // It's registered under the `import` namespace so existing `import/*` rule names and disable comments keep working.
+    plugins: { import: importX },
     settings: {
-      "import/parsers": {
-        espree: [".js", ".jsx", ".mjs", ".cjs"],
-        "@typescript-eslint/parser": [".ts", ".tsx"],
+      "import-x/extensions": [".ts", ".tsx", ".cts", ".mts", ".js", ".jsx", ".cjs", ".mjs"],
+      "import-x/external-module-folders": ["node_modules", "node_modules/@types"],
+      "import-x/parsers": {
+        "@typescript-eslint/parser": [".ts", ".tsx", ".cts", ".mts"],
       },
-      "import/resolver": {
-        typescript: true,
-        node: true,
-      },
+      "import-x/resolver-next": [createTypeScriptImportResolver(), createNodeResolver()],
     },
     rules: {
-      ...importConfig.rules,
+      ...airbnbImportRules,
       // Typescript will manage named imports automatically
       "import/named": "off",
     },
@@ -50,7 +51,8 @@ export default [
   {
     name: "@josephmark/eslint-config:rules",
     rules: {
-      "import/extensions": ["warn", "never"],
+      // Node's ESM loader needs the extension on .mjs imports, so allow (and expect) it there
+      "import/extensions": ["warn", "never", { mjs: "always" }],
       "import/no-named-as-default": "off",
       curly: ["error", "all"],
       "no-underscore-dangle": "off",
@@ -64,14 +66,33 @@ export default [
     },
   },
   {
+    name: "@josephmark/eslint-config:import-order",
+    rules: {
+      "import/order": [
+        "warn",
+        {
+          groups: ["builtin", "external", "internal", ["parent", "sibling", "index"], "object", "type"],
+          pathGroups: [
+            // Project-level vendor wrappers sit with external packages
+            { pattern: "@/lib/**", group: "external", position: "after" },
+            // Internal aliases: utils first
+            { pattern: "@/utils/**", group: "internal", position: "before" },
+          ],
+          pathGroupsExcludedImportTypes: ["builtin"],
+          alphabetize: { order: "asc", caseInsensitive: true },
+          "newlines-between": "always",
+        },
+      ],
+    },
+  },
+  {
     name: "@josephmark/eslint-config:global",
     languageOptions: {
+      ecmaVersion: "latest",
+      sourceType: "module",
       globals: {
+        ...globals.node,
         ...globals.browser,
-      },
-      parserOptions: {
-        ecmaVersion: "latest",
-        sourceType: "module",
       },
     },
   },

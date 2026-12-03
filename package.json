@@ -1,10 +1,13 @@
 {
   "name": "@josephmark/eslint-config",
   "main": "eslint.config.mjs",
+  "files": [
+    "eslint.config.mjs"
+  ],
   "version": "2.0.0",
   "description": "The Josephmark team's basic typescript linter config",
   "scripts": {
-    "test": "eslint test/"
+    "test": "eslint --ignore-pattern \"test/fixtures/**\" . && node --test \"test/*.test.mjs\""
   },
   "repository": {
     "type": "git",
@@ -21,16 +24,13 @@
   },
   "homepage": "https://github.com/whoisjosephmark/eslint-config#readme",
   "dependencies": {
-    "@eslint/compat": "^2.1.0",
-    "@eslint/eslintrc": "^3.3.5",
-    "@eslint/js": "^10.0.1",
     "@typescript-eslint/parser": "^8.59.3",
     "eslint-config-airbnb-base": "^15.0.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-import-resolver-typescript": "^4.4.4",
-    "eslint-plugin-import": "^2.32.0",
+    "eslint-plugin-import-x": "^4.18.1",
     "eslint-plugin-prettier": "^5.5.5",
-    "globals": "^15.4.0",
+    "globals": "^17.15.0",
     "typescript-eslint": "^8.59.3"
   },
   "devDependencies": {
@@ -39,7 +39,7 @@
     "typescript": "^5.4.5"
   },
   "peerDependencies": {
-    "eslint": "^8 || ^9 || ^10",
+    "eslint": "^9 || ^10",
     "prettier": ">=3",
     "typescript": ">=4"
   },
