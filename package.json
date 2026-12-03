@@ -4,7 +4,7 @@
   "files": [
     "eslint.config.mjs"
   ],
-  "version": "1.2.2",
+  "version": "2.0.0",
   "description": "The Josephmark team's basic typescript linter config",
   "scripts": {
     "test": "eslint --ignore-pattern \"test/fixtures/**\" . && node --test \"test/*.test.mjs\""
